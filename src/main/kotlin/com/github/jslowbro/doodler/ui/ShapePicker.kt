@@ -20,16 +20,19 @@ class ShapePicker(canvas: DoodleCanvas) {
         val circleItem = JMenuItem("Circle", IconLoader.getIcon("/icons/shape-circle.svg", ShapePicker::class.java))
         val triangleItem = JMenuItem("Triangle", IconLoader.getIcon("/icons/shape-triangle.svg", ShapePicker::class.java))
         val hexItem = JMenuItem("Hexagon", IconLoader.getIcon("/icons/shape-hexagon.svg", ShapePicker::class.java))
+        val starItem = JMenuItem("Star of David", IconLoader.getIcon("/icons/shape-star-of-david.svg", ShapePicker::class.java))
 
         rectItem.addActionListener { canvas.setTool(DoodleCanvas.Tool.RECTANGLE) }
         circleItem.addActionListener { canvas.setTool(DoodleCanvas.Tool.CIRCLE) }
         triangleItem.addActionListener { canvas.setTool(DoodleCanvas.Tool.TRIANGLE) }
         hexItem.addActionListener { canvas.setTool(DoodleCanvas.Tool.HEXAGON) }
+        starItem.addActionListener { canvas.setTool(DoodleCanvas.Tool.STAR_OF_DAVID) }
 
         menu.add(rectItem)
         menu.add(circleItem)
         menu.add(triangleItem)
         menu.add(hexItem)
+        menu.add(starItem)
 
         button.addActionListener { menu.show(button, 0, button.height) }
     }

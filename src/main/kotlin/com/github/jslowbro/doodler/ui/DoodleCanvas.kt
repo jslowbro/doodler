@@ -281,6 +281,29 @@ class DoodleCanvas : JComponent() {
                     path.closePath()
                     path
                 }
+                Tool.STAR_OF_DAVID -> {
+                    val cx = bounds.x + bounds.width / 2.0
+                    val cy = bounds.y + bounds.height / 2.0
+                    val r = min(bounds.width, bounds.height) / 2.0
+                    val path = Path2D.Double()
+
+                    for (i in 0 until 3) {
+                        val angle = Math.toRadians(-90.0 + i * 120.0)
+                        val px = cx + r * cos(angle)
+                        val py = cy + r * sin(angle)
+                        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                    }
+                    path.closePath()
+
+                    for (i in 0 until 3) {
+                        val angle = Math.toRadians(90.0 + i * 120.0)
+                        val px = cx + r * cos(angle)
+                        val py = cy + r * sin(angle)
+                        if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                    }
+                    path.closePath()
+                    path
+                }
                 else -> Rectangle2D.Double(bounds.x, bounds.y, bounds.width, bounds.height)
             }
         }
@@ -306,5 +329,6 @@ class DoodleCanvas : JComponent() {
         CIRCLE,
         TRIANGLE,
         HEXAGON,
+        STAR_OF_DAVID,
     }
 }

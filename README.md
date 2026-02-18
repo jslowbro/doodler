@@ -18,14 +18,18 @@
 - [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
 
 <!-- Plugin description -->
-Minimal doodling canvas in the IDE.
+Doodler is a whiteboard in IntelliJ and JetBrains IDEs for quick sketching and visual notes.
 
-Create quick sketches and freehand notes without leaving your editor.
+If you want to draw in the IDE without switching apps, this plugin gives you a lightweight canvas directly in the editor workspace.
 
-Key features:
-- Simple pen and shapes drawing on a clean whiteboard
-- Always available as a tool window
-- One-click clear to start fresh
+What you get:
+- Pen tool with 3 stroke sizes
+- Compact color picker for fast doodling
+- Shape tools: rectangle, circle, triangle, hexagon
+- Undo/redo shortcuts (`Cmd/Ctrl+Z`, `Cmd/Ctrl+Shift+Z`)
+- Dedicated tool window with one-click clear
+
+Use it for quick architecture sketches, brainstorming, and visual notes while coding.
 
 <!-- Plugin description end -->
 

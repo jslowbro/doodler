@@ -68,7 +68,8 @@ class DoodleCanvas : JComponent() {
                     else -> {
                         val start = shapeStart
                         if (start != null) {
-                            val endPoint = if (tool == Tool.LINE && e.isShiftDown) {
+                            val shouldSnap = (tool == Tool.LINE || tool == Tool.TRIANGLE) && e.isShiftDown
+                            val endPoint = if (shouldSnap) {
                                 snapToEightDirections(start, e.point)
                             } else {
                                 e.point
@@ -96,7 +97,8 @@ class DoodleCanvas : JComponent() {
                         val shape = currentShape
                         val start = shapeStart
                         if (shape != null && start != null) {
-                            if (tool == Tool.LINE && e.isShiftDown) {
+                            val shouldSnap = (tool == Tool.LINE || tool == Tool.TRIANGLE) && e.isShiftDown
+                            if (shouldSnap) {
                                 currentShape = buildShape(tool, start, snapToEightDirections(start, e.point))
                             }
                             snapshotForUndo()
@@ -280,13 +282,19 @@ class DoodleCanvas : JComponent() {
                 }
                 Tool.TRIANGLE -> {
                     val path = Path2D.Double()
-                    val x = bounds.x
-                    val y = bounds.y
-                    val w = bounds.width
-                    val h = bounds.height
-                    path.moveTo(x + w / 2.0, y)
-                    path.lineTo(x + w, y + h)
-                    path.lineTo(x, y + h)
+                    val cx = (startX + endX) / 2.0
+                    val cy = (startY + endY) / 2.0
+                    val r = maxOf(1.0, hypot(endX - startX, endY - startY) / 2.0)
+                    val angle = atan2(endY - startY, endX - startX)
+                    path.moveTo(cx + r * cos(angle), cy + r * sin(angle))
+                    path.lineTo(
+                        cx + r * cos(angle + Math.toRadians(120.0)),
+                        cy + r * sin(angle + Math.toRadians(120.0)),
+                    )
+                    path.lineTo(
+                        cx + r * cos(angle - Math.toRadians(120.0)),
+                        cy + r * sin(angle - Math.toRadians(120.0)),
+                    )
                     path.closePath()
                     path
                 }

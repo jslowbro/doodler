@@ -9,13 +9,17 @@ import java.awt.event.ComponentEvent
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.awt.geom.Ellipse2D
+import java.awt.geom.Line2D
 import java.awt.geom.Path2D
 import java.awt.geom.Rectangle2D
 import java.util.ArrayDeque
 import javax.swing.JComponent
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.round
 import kotlin.math.sin
 
 class DoodleCanvas : JComponent() {
@@ -64,7 +68,12 @@ class DoodleCanvas : JComponent() {
                     else -> {
                         val start = shapeStart
                         if (start != null) {
-                            currentShape = buildShape(tool, start, e.point)
+                            val endPoint = if (tool == Tool.LINE && e.isShiftDown) {
+                                snapToEightDirections(start, e.point)
+                            } else {
+                                e.point
+                            }
+                            currentShape = buildShape(tool, start, endPoint)
                             repaint()
                         }
                     }
@@ -85,9 +94,13 @@ class DoodleCanvas : JComponent() {
                     }
                     else -> {
                         val shape = currentShape
-                        if (shape != null) {
+                        val start = shapeStart
+                        if (shape != null && start != null) {
+                            if (tool == Tool.LINE && e.isShiftDown) {
+                                currentShape = buildShape(tool, start, snapToEightDirections(start, e.point))
+                            }
                             snapshotForUndo()
-                            shapes.add(shape)
+                            shapes.add(currentShape ?: shape)
                             currentShape = null
                             shapeStart = null
                             notifyHistoryChanged()
@@ -237,15 +250,29 @@ class DoodleCanvas : JComponent() {
     private data class ShapeItem(
         val type: Tool,
         val bounds: Rectangle2D,
+        val startX: Double,
+        val startY: Double,
+        val endX: Double,
+        val endY: Double,
         val color: Color,
         val width: Float,
     ) {
         fun copy(): ShapeItem {
-            return ShapeItem(type, Rectangle2D.Double(bounds.x, bounds.y, bounds.width, bounds.height), color, width)
+            return ShapeItem(
+                type,
+                Rectangle2D.Double(bounds.x, bounds.y, bounds.width, bounds.height),
+                startX,
+                startY,
+                endX,
+                endY,
+                color,
+                width,
+            )
         }
 
         fun toShape(): java.awt.Shape {
             return when (type) {
+                Tool.LINE -> Line2D.Double(startX, startY, endX, endY)
                 Tool.RECTANGLE -> Rectangle2D.Double(bounds.x, bounds.y, bounds.width, bounds.height)
                 Tool.CIRCLE -> {
                     val size = min(bounds.width, bounds.height)
@@ -315,7 +342,33 @@ class DoodleCanvas : JComponent() {
         val w = abs(start.x - end.x).toDouble()
         val h = abs(start.y - end.y).toDouble()
         val bounds = Rectangle2D.Double(x, y, maxOf(1.0, w), maxOf(1.0, h))
-        return ShapeItem(tool, bounds, penColor, penWidth)
+        return ShapeItem(
+            type = tool,
+            bounds = bounds,
+            startX = start.x.toDouble(),
+            startY = start.y.toDouble(),
+            endX = end.x.toDouble(),
+            endY = end.y.toDouble(),
+            color = penColor,
+            width = penWidth,
+        )
+    }
+
+    private fun snapToEightDirections(start: java.awt.Point, current: java.awt.Point): java.awt.Point {
+        val dx = (current.x - start.x).toDouble()
+        val dy = (current.y - start.y).toDouble()
+        if (dx == 0.0 && dy == 0.0) {
+            return current
+        }
+
+        val angle = atan2(dy, dx)
+        val snapStep = Math.PI / 4.0
+        val snappedAngle = round(angle / snapStep) * snapStep
+        val distance = hypot(dx, dy)
+
+        val snappedX = start.x + distance * cos(snappedAngle)
+        val snappedY = start.y + distance * sin(snappedAngle)
+        return java.awt.Point(snappedX.toInt(), snappedY.toInt())
     }
 
     private data class CanvasState(
@@ -325,6 +378,7 @@ class DoodleCanvas : JComponent() {
 
     enum class Tool {
         PEN,
+        LINE,
         RECTANGLE,
         CIRCLE,
         TRIANGLE,
